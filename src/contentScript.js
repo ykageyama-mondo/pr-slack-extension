@@ -286,7 +286,9 @@ const getTitle = () => {
   const el =
     document.body.querySelector('h1[data-component="PH_Title"]')?.firstElementChild ??
     document.body.querySelector('[data-component="TitleArea"] h1 .markdown-title') ??
+    document.body.querySelector('[data-component="TitleArea"] h1 span') ??
     document.body.querySelector('bdi.markdown-title')
+
   if (!el) throw new Error('PR title not found')
   return titleToText(el).trim()
 }
@@ -336,6 +338,8 @@ const buildCopyBtn = (className) => {
   btn.type = 'button'
   btn.className = className
   btn.setAttribute(BTN_ATTR, '')
+  btn.style.minWidth = '4em'
+
   btn.textContent = 'Copy'
   btn.addEventListener('click', async (e) => {
     e.stopPropagation()
