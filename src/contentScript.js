@@ -458,8 +458,10 @@ const STACK_TITLE_LINK_SELECTOR = 'a[href*="/stack/"]'
 const OVERLAY_SELECTOR = '[data-component="AnchoredOverlay"], [data-component="Overlay"], [role="dialog"]'
 
 /**
- * Collect the PRs linked from the stack overlay, in display order (top of the
- * stack first), deduped by number. Only links to the same repo count.
+ * Collect the PRs linked from the stack overlay, deduped by number. The overlay
+ * lists the top of the stack first; this returns them bottom-up (the PR on the
+ * base branch first), the order they'd be reviewed and merged. Only links to
+ * the same repo count.
  * @returns {{id: string, url: string, title: string}[]}
  */
 const getStackPrs = (container, org, repo) => {
@@ -478,7 +480,7 @@ const getStackPrs = (container, org, repo) => {
     const title = cleanStackTitle(titleToText(label ?? a), id)
     prs.set(id, {id, url: `${window.location.origin}/${m[1]}/${m[2]}/pull/${id}`, title: title || `PR #${id}`})
   }
-  return Array.from(prs.values())
+  return Array.from(prs.values()).reverse()
 }
 
 const cleanStackTitle = (text, id) => text
