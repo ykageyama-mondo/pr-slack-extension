@@ -1,27 +1,249 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="color-scheme" content="light dark" />
     <title>PR to Slack options</title>
     <style>
-      body { font-family: system-ui, sans-serif; min-width: 320px; padding: 8px; background: #1e1e1e; color: #e6e6e6; color-scheme: dark; }
-      label { display: block; margin: 8px 0; }
-      input[type="number"] { width: 4em; }
-      small { color: #999; display: block; }
-      #status { color: #2a7; height: 1.2em; }
+      :root {
+        --bg: #ffffff;
+        --surface: #f6f8fa;
+        --border: #d1d9e0;
+        --fg: #1f2328;
+        --muted: #59636e;
+        --accent: #0969da;
+        --accent-fg: #ffffff;
+        --success: #1a7f37;
+        --track-off: #d1d9e0;
+        --focus: rgba(9, 105, 218, 0.4);
+        --radius: 8px;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1117;
+          --surface: #151b23;
+          --border: #3d444d;
+          --fg: #f0f6fc;
+          --muted: #9198a1;
+          --accent: #4493f8;
+          --accent-fg: #0d1117;
+          --success: #3fb950;
+          --track-off: #3d444d;
+          --focus: rgba(68, 147, 248, 0.5);
+        }
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        width: 320px;
+        font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      .logo {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: var(--accent);
+        color: var(--accent-fg);
+        flex-shrink: 0;
+      }
+      header h1 { margin: 0; font-size: 14px; font-weight: 600; }
+      header p { margin: 0; font-size: 12px; color: var(--muted); }
+
+      main { padding: 12px 16px 4px; }
+
+      .section-title {
+        margin: 0 0 6px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .card {
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+        overflow: hidden;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px;
+        transition: opacity 150ms ease;
+      }
+      .row + .row { border-top: 1px solid var(--border); }
+      .row[aria-disabled="true"] { opacity: 0.45; }
+      .row-text { min-width: 0; }
+      .row-label { display: block; font-weight: 500; cursor: pointer; }
+      .row-hint { display: block; font-size: 12px; color: var(--muted); }
+
+      /* Toggle switch built on a real checkbox */
+      .switch {
+        position: relative;
+        flex-shrink: 0;
+        width: 36px;
+        height: 20px;
+      }
+      .switch input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+      .switch .track {
+        position: absolute;
+        inset: 0;
+        border-radius: 999px;
+        background: var(--track-off);
+        transition: background 150ms ease;
+        pointer-events: none;
+      }
+      .switch .track::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .switch input:checked + .track { background: var(--accent); }
+      .switch input:checked + .track::after { transform: translateX(16px); }
+      .switch input:focus-visible + .track { box-shadow: 0 0 0 3px var(--focus); }
+
+      /* Number stepper */
+      .stepper {
+        display: inline-flex;
+        flex-shrink: 0;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--bg);
+        overflow: hidden;
+      }
+      .stepper button {
+        width: 26px;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        font: inherit;
+        font-size: 15px;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .stepper button:hover:not(:disabled) { background: var(--surface); color: var(--fg); }
+      .stepper button:disabled { cursor: default; }
+      .stepper input {
+        width: 38px;
+        height: 28px;
+        border: 0;
+        border-inline: 1px solid var(--border);
+        background: transparent;
+        color: var(--fg);
+        font: inherit;
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+        -moz-appearance: textfield;
+        appearance: textfield;
+      }
+      .stepper input::-webkit-inner-spin-button,
+      .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+      .stepper:focus-within { box-shadow: 0 0 0 3px var(--focus); border-color: var(--accent); }
+      .stepper input:focus { outline: none; }
+      .stepper button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 36px;
+        padding: 8px 16px 12px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      #status {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        color: var(--success);
+        font-weight: 500;
+        opacity: 0;
+        transform: translateY(2px);
+        transition: opacity 150ms ease, transform 150ms ease;
+      }
+      #status.show { opacity: 1; transform: none; }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::after { transition: none !important; }
+      }
     </style>
   </head>
   <body>
-    <label>
-      <input type="checkbox" id="includeDescription" />
-      Include PR description
-    </label>
-    <label>
-      Max description lines
-      <input type="number" id="maxRows" min="0" step="1" />
-      <small>Set to 0 for no limit.</small>
-    </label>
-    <div id="status"></div>
+    <header>
+      <div class="logo" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+      </div>
+      <div>
+        <h1>PR to Slack</h1>
+        <p>Copy GitHub PRs as Slack messages</p>
+      </div>
+    </header>
+
+    <main>
+      <h2 class="section-title">Description</h2>
+      <div class="card">
+        <div class="row">
+          <div class="row-text">
+            <label class="row-label" for="includeDescription">Include PR description</label>
+            <span class="row-hint">Quoted under the PR title</span>
+          </div>
+          <span class="switch">
+            <input type="checkbox" role="switch" id="includeDescription" />
+            <span class="track"></span>
+          </span>
+        </div>
+        <div class="row" id="maxRowsRow">
+          <div class="row-text">
+            <label class="row-label" for="maxRows">Max description lines</label>
+            <span class="row-hint" id="maxRowsHint">0 means no limit</span>
+          </div>
+          <div class="stepper">
+            <button type="button" id="maxRowsDec" aria-label="Fewer lines">−</button>
+            <input type="number" id="maxRows" min="0" step="1" inputmode="numeric" aria-describedby="maxRowsHint" />
+            <button type="button" id="maxRowsInc" aria-label="More lines">+</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <span>Changes save automatically</span>
+      <span id="status" role="status" aria-live="polite"></span>
+    </footer>
+
     <script src="options.js"></script>
   </body>
 </html>
